@@ -26,6 +26,19 @@ Available binaries:
 - `nimbasms-darwin-arm64` - macOS (Apple Silicon)
 - `nimbasms-windows-amd64.exe` - Windows (64-bit)
 
+The installers check the SHA-256 of the binary against the `SHA256SUMS` file of the
+release, and install nothing if it differs.
+
+## Credentials
+
+```bash
+nimbasms config set service_id YOUR_SERVICE_ID
+nimbasms config set secret_token
+```
+
+The secret is asked without being shown, so that it stays out of your shell history.
+It is stored in `~/.config/nimbasms/config.json`, which only your user can read.
+
 ## Managing Extensions with Nimba SMS CLI
 
 The CLI provides comprehensive tools for building and managing extensions. Here's how to use them:

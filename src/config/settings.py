@@ -6,6 +6,7 @@ This module handles loading and saving configuration settings such as API creden
 from pathlib import Path
 from typing import Optional
 import json
+import os
 
 from pydantic import BaseModel
 
@@ -32,7 +33,7 @@ class ConfigManager:
 
     def ensure_config_dir(self) -> None:
         """Create configuration directory if it doesn't exist."""
-        self.config_dir.mkdir(parents=True, exist_ok=True)
+        self.config_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
 
     def load_credentials(self) -> Credentials:
         """Load credentials from config file.
@@ -44,6 +45,7 @@ class ConfigManager:
             return Credentials()
 
         try:
+            self.config_file.chmod(0o600)
             with self.config_file.open() as f:
                 data = json.load(f)
                 return Credentials(**data)
@@ -67,7 +69,12 @@ class ConfigManager:
             secret_token=secret_token or current.secret_token,
         )
 
-        with self.config_file.open("w") as f:
+        descriptor = os.open(
+            self.config_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600
+        )
+        with os.fdopen(descriptor, "w") as f:
+            # The mode above only applies to new files.
+            self.config_file.chmod(0o600)
             json.dump(new_creds.model_dump(), f, indent=2)
 
 
