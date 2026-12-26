@@ -129,3 +129,17 @@ def test_config_help_message_display(runner: CliRunner) -> None:
     assert "service_id" in result.stdout
     assert "secret_token" in result.stdout
     assert "Your service identifier" in result.stdout
+
+def test_config_prompts_for_the_secret_without_showing_it(runner: CliRunner) -> None:
+    """The secret stays out of the shell history and of the screen.
+
+    Args:
+        runner: CliRunner fixture.
+    """
+    with patch("src.config.settings.ConfigManager.save_credentials") as mock_save:
+        result = runner.invoke(
+            app, ["config", "set", "secret_token"], input="hidden-token\n"
+        )
+    assert result.exit_code == 0
+    mock_save.assert_called_once_with(service_id=None, secret_token="hidden-token")
+    assert "hidden-token" not in result.stdout

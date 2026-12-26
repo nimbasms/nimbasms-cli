@@ -1,6 +1,7 @@
 """Tests for the configuration management module."""
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -110,3 +111,17 @@ def test_invalid_config_file(config_manager: ConfigManager) -> None:
     assert isinstance(creds, Credentials)
     assert creds.service_id is None
     assert creds.secret_token is None
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX permissions")
+def test_credentials_are_only_readable_by_the_owner(
+    config_manager: ConfigManager,
+) -> None:
+    """New files and files written by older versions end up private."""
+    assert config_manager.config_dir.stat().st_mode & 0o777 == 0o700
+    config_manager.config_file.write_text("{}")
+    config_manager.config_file.chmod(0o644)
+    config_manager.load_credentials()
+    assert config_manager.config_file.stat().st_mode & 0o777 == 0o600
+    config_manager.config_file.unlink()
+    config_manager.save_credentials(secret_token="token")
+    assert config_manager.config_file.stat().st_mode & 0o777 == 0o600

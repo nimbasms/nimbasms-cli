@@ -42,12 +42,14 @@ def callback(ctx: typer.Context) -> None:
 def config(
     command: str = typer.Argument(..., help="Command to execute"),
     key: str = typer.Argument(..., help="Configuration key"),
-    value: str = typer.Argument(..., help="Value to set"),
+    value: Optional[str] = typer.Argument(
+        None, help="Value to set. Leave it out to type it without showing it"
+    ),
 ) -> None:
     """Configure CLI settings.
 
     Usage:
-        nimbasms config set <key> <value>
+        nimbasms config set <key> [value]
 
     Available keys:
         service_id     - Your service identifier
@@ -55,7 +57,7 @@ def config(
 
     Examples:
         nimbasms config set service_id YOUR_ID
-        nimbasms config set secret_token YOUR_TOKEN
+        nimbasms config set secret_token
     """
     if command != "set":
         console.print(f"[red]Unknown command: {command}[/red]")
@@ -64,6 +66,9 @@ def config(
         console.print("  service_id     - Your service identifier")
         console.print("  secret_token   - Your secret token")
         raise typer.Exit(1)
+
+    if key in ("service_id", "secret_token") and not value:
+        value = typer.prompt(key, hide_input=key == "secret_token")
 
     try:
         match key:

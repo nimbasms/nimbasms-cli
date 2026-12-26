@@ -30,7 +30,7 @@ def _get_client() -> APIClient:
         console.print("[red]Error: API credentials not configured.[/red]")
         console.print("\nPlease configure your credentials using:")
         console.print("  nimbasms config set service_id YOUR_SERVICE_ID")
-        console.print("  nimbasms config set secret_token YOUR_SECRET_TOKEN")
+        console.print("  nimbasms config set secret_token")
         raise typer.Exit(1)
 
     return APIClient(creds.service_id, creds.secret_token)
@@ -112,7 +112,6 @@ def create(
         console.print(f"[red]Error: {e.response.json().get('detail', str(e))}[/red]")
         raise typer.Exit(code=1)
     except Exception as e:
-        raise e
         console.print(f"[red]Error: {str(e)}[/red]")
         raise typer.Exit(code=1)
 

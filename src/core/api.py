@@ -406,7 +406,6 @@ class APIClient:
             auth=self.auth
         )
         response.raise_for_status()
-        print(response.json())
         return RequestVerificationResponse(**response.json())
 
     def check_verification(

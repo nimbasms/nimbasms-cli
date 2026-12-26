@@ -11,16 +11,30 @@ Write-Host "╚═════════════════════�
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
 
 # Download binary
-$BinaryUrl = "https://github.com/nimbasms/nimbasms-cli/releases/latest/download/nimbasms-windows-amd64.exe"
+$ReleaseUrl = "https://github.com/nimbasms/nimbasms-cli/releases/latest/download"
+$AssetName = "nimbasms-windows-amd64.exe"
 $BinaryPath = Join-Path $InstallDir $BinaryName
+$DownloadPath = "$BinaryPath.download"
 
 Write-Host "Downloading Nimba SMS CLI..." -ForegroundColor Yellow
 try {
-    Invoke-WebRequest -Uri $BinaryUrl -OutFile $BinaryPath
+    Invoke-WebRequest -UseBasicParsing -Uri "$ReleaseUrl/$AssetName" -OutFile $DownloadPath
+    $Sums = (New-Object Net.WebClient).DownloadString("$ReleaseUrl/SHA256SUMS")
 } catch {
+    Remove-Item -Force -ErrorAction SilentlyContinue $DownloadPath
     Write-Host "Failed to download CLI binary" -ForegroundColor Red
     exit 1
 }
+
+$Line = $Sums -split "`n" | Where-Object { $_.Trim().EndsWith(" $AssetName") } | Select-Object -First 1
+$Expected = if ($Line) { ($Line.Trim() -split "\s+")[0] } else { "" }
+$Actual = (Get-FileHash -Algorithm SHA256 $DownloadPath).Hash
+if (-not $Expected -or $Actual -ne $Expected) {
+    Remove-Item -Force $DownloadPath
+    Write-Host "Checksum mismatch: nothing was installed" -ForegroundColor Red
+    exit 1
+}
+Move-Item -Force $DownloadPath $BinaryPath
 
 # Add to PATH if not already there
 $CurrentPath = [Environment]::GetEnvironmentVariable("Path", "User")

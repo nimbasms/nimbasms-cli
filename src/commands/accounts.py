@@ -35,7 +35,7 @@ def _check_credentials() -> tuple[str, str]:
             style="yellow",
         )
         console.print("  nimbasms config set service_id YOUR_SERVICE_ID")
-        console.print("  nimbasms config set secret_token YOUR_SECRET_TOKEN")
+        console.print("  nimbasms config set secret_token")
         raise typer.Exit(1)
     
     return creds.service_id, creds.secret_token
